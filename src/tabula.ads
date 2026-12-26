@@ -29,7 +29,7 @@ package Tabula with Pure is
       Label      : Color := (138, 152, 174);  --  titles, times, notes
       Ink        : Color := (236, 238, 242);  --  what is read
       Accent     : Color := (112, 156, 212);  --  focus, the speaker
-      Emphasis   : Color := (232, 222, 170);  --  her replies
+      Emphasis   : Color := (232, 222, 170);  --  the assistant's replies
       Good       : Color := (90, 170, 110);
       Warm       : Color := (215, 165, 60);
       Hot        : Color := (205, 85, 70);
