@@ -1,0 +1,15 @@
+name = "tabula"
+description = "A graphical UI library in Ada: a pixel canvas, FreeType text, SDL3 windows"
+version = "0.1.0"
+authors = ["VulpesPhantasma"]
+maintainers-logins = ["VulpesPhantasma"]
+licenses = "MIT"
+website = "https://github.com/Encephalon-Systems/tabula"
+tags = ["gui", "ui", "sdl3", "freetype"]
+project-files = ["tabula.gpr"]
+executables = ["conversation_demo", "test_tabula"]
+
+[configuration]
+generate_ada = false
+generate_gpr = false
+generate_c = false

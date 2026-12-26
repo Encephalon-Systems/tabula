@@ -1,0 +1,26 @@
+--  Needs Fenestra checked out beside it (../fenestra), and the system's
+--  SDL3, FreeType and fontconfig.
+with "../fenestra/fenestra.gpr";
+
+project Tabula is
+   for Source_Dirs use ("src", "tests", "examples");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Create_Missing_Dirs use "True";
+   for Main use ("test_tabula.adb", "conversation_demo.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-O2", "-gnatwa", "-gnatwe", "-gnata");
+   end Compiler;
+
+   package Binder is
+      for Default_Switches ("Ada") use ("-Es");
+   end Binder;
+
+   package Linker is
+      for Default_Switches ("Ada") use ("-lSDL3", "-lfreetype", "-lfontconfig");
+      --  The same, for a program elsewhere that uses this library.
+      for Linker_Options use ("-lSDL3", "-lfreetype", "-lfontconfig");
+   end Linker;
+end Tabula;
