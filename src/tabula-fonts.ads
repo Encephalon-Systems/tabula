@@ -31,7 +31,7 @@ package Tabula.Fonts is
    procedure Draw (F : in out Font; C : in out Canvas; X, Y : Integer; S : String; Paint : Color);
 
 private
-   type Cover is array (Natural range <>) of Byte;
+   subtype Cover is Coverage;
    type Cover_Access is access Cover;
 
    type Glyph is record
@@ -42,9 +42,16 @@ private
    function Hash (C : Code_Point) return Ada.Containers.Hash_Type is (Ada.Containers.Hash_Type (C));
    package Glyph_Maps is new Ada.Containers.Hashed_Maps (Code_Point, Glyph, Hash, "=");
 
+   --  The first 256 code points, which are most text, are kept apart from
+   --  the map: looked up by index, with no hashing.
+   type Glyph_Array is array (Code_Point range 0 .. 255) of Glyph;
+   type Known_Array is array (Code_Point range 0 .. 255) of Boolean;
+
    type Font is new Ada.Finalization.Limited_Controlled with record
       Face, Spare  : System.Address := System.Null_Address;
       Glyphs       : Glyph_Maps.Map;
+      Latin        : Glyph_Array;
+      Known        : Known_Array := [others => False];
       Rise, Height : Natural := 0;
       Named        : Ada.Strings.Unbounded.Unbounded_String;
    end record;

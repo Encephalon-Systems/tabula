@@ -118,6 +118,12 @@ package body Tabula.Fonts is
          Free (G.Ink);
       end loop;
       F.Glyphs.Clear;
+      for K in F.Latin'Range loop
+         if F.Known (K) then
+            Free (F.Latin (K).Ink);
+            F.Known (K) := False;
+         end if;
+      end loop;
       if F.Face /= System.Null_Address then
          Ignored := FT_Done_Face (F.Face);
          F.Face := System.Null_Address;
@@ -163,15 +169,35 @@ package body Tabula.Fonts is
    function Ascent (F : Font) return Natural is (F.Rise);
    function Line_Height (F : Font) return Positive is (F.Height);
 
+   --  A glyph from FreeType, rendered.
+   function Render (F : Font; C : Code_Point) return Glyph;
+
    function Get (F : in out Font; C : Code_Point) return Glyph is
-      At_C  : constant Glyph_Maps.Cursor := F.Glyphs.Find (C);
+   begin
+      if C in F.Latin'Range then
+         if not F.Known (C) then
+            F.Latin (C) := Render (F, C);
+            F.Known (C) := True;
+         end if;
+         return F.Latin (C);
+      end if;
+      declare
+         At_C : constant Glyph_Maps.Cursor := F.Glyphs.Find (C);
+      begin
+         if Glyph_Maps.Has_Element (At_C) then
+            return Glyph_Maps.Element (At_C);
+         end if;
+      end;
+      return G : constant Glyph := Render (F, C) do
+         F.Glyphs.Insert (C, G);
+      end return;
+   end Get;
+
+   function Render (F : Font; C : Code_Point) return Glyph is
       Face  : System.Address := F.Face;
       Index : unsigned;
       G     : Glyph;
    begin
-      if Glyph_Maps.Has_Element (At_C) then
-         return Glyph_Maps.Element (At_C);
-      end if;
       if Face = System.Null_Address then
          raise Font_Error with "no font is loaded";
       end if;
@@ -203,9 +229,8 @@ package body Tabula.Fonts is
             end if;
          end;
       end if;
-      F.Glyphs.Insert (C, G);
       return G;
-   end Get;
+   end Render;
 
    function Width (F : in out Font; S : String) return Natural is
       I    : Positive := S'First;
@@ -214,7 +239,12 @@ package body Tabula.Fonts is
       Sum  : Natural := 0;
    begin
       while I <= S'Last loop
-         Fenestra.UTF8.Decode (S, I, C, Next);
+         if S (I) < Character'Val (128) then
+            C := Character'Pos (S (I));
+            Next := I + 1;
+         else
+            Fenestra.UTF8.Decode (S, I, C, Next);
+         end if;
          Sum := Sum + Natural'Max (0, Get (F, C).Advance);
          I := Next;
       end loop;
@@ -228,16 +258,17 @@ package body Tabula.Fonts is
       Pen  : Integer := X;
    begin
       while I <= S'Last loop
-         Fenestra.UTF8.Decode (S, I, Code, Next);
+         if S (I) < Character'Val (128) then
+            Code := Character'Pos (S (I));
+            Next := I + 1;
+         else
+            Fenestra.UTF8.Decode (S, I, Code, Next);
+         end if;
          declare
             G : constant Glyph := Get (F, Code);
          begin
             if G.Ink /= null then
-               for Row in 0 .. G.Rows - 1 loop
-                  for Column in 0 .. G.Width - 1 loop
-                     C.Blend (Pen + G.Left + Column, Y + F.Rise - G.Top + Row, Paint, G.Ink (Row * G.Width + Column));
-                  end loop;
-               end loop;
+               Blend_Cover (C, Pen + G.Left, Y + F.Rise - G.Top, G.Width, G.Rows, G.Ink.all, Paint);
             end if;
             Pen := Pen + G.Advance;
          end;

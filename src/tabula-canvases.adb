@@ -83,6 +83,50 @@ package body Tabula.Canvases is
       end;
    end Blend;
 
+   procedure Blend_Cover (C : in out Canvas; X, Y : Integer; Width, Rows : Natural; Ink : Coverage; Paint : Color) is
+      Cut    : constant Rect := C.Cut;
+      X0     : constant Integer := Integer'Max (X, Cut.X);
+      X1     : constant Integer := Integer'Min (X + Width, Cut.X + Cut.Width);    --  past the last
+      Y0     : constant Integer := Integer'Max (Y, Cut.Y);
+      Y1     : constant Integer := Integer'Min (Y + Rows, Cut.Y + Cut.Height);
+      Solid  : constant Unsigned_32 := Pack (Paint);
+      PR     : constant Natural := Natural (Paint.R);
+      PG     : constant Natural := Natural (Paint.G);
+      PB     : constant Natural := Natural (Paint.B);
+   begin
+      if X0 >= X1 or else Y0 >= Y1 then
+         return;
+      end if;
+      for Row in Y0 .. Y1 - 1 loop
+         declare
+            Line : constant Natural := Row * C.Width;
+            From : constant Integer := Ink'First + (Row - Y) * Width - X;   --  plus a column
+         begin
+            for Column in X0 .. X1 - 1 loop
+               declare
+                  A : constant Natural := Natural (Ink (From + Column));
+               begin
+                  if A = 255 then
+                     C.Data (Line + Column) := Solid;
+                  elsif A /= 0 then
+                     declare
+                        U  : constant Unsigned_32 := C.Data (Line + Column);
+                        UR : constant Natural := Natural (Shift_Right (U, 16) and 255);
+                        UG : constant Natural := Natural (Shift_Right (U, 8) and 255);
+                        UB : constant Natural := Natural (U and 255);
+                        function Mix (Under, Over : Natural) return Unsigned_32 is
+                          (Unsigned_32 ((Over * A + Under * (255 - A) + 127) / 255));
+                     begin
+                        C.Data (Line + Column) :=
+                          Shift_Left (Mix (UR, PR), 16) or Shift_Left (Mix (UG, PG), 8) or Mix (UB, PB);
+                     end;
+                  end if;
+               end;
+            end loop;
+         end;
+      end loop;
+   end Blend_Cover;
+
    procedure Save (C : Canvas; Path : String) is
       use Ada.Streams, Ada.Streams.Stream_IO;
       F    : File_Type;

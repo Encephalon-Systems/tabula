@@ -29,6 +29,14 @@ package Tabula.Canvases is
    --  anywhere, for the glyph that hangs over an edge.
    procedure Blend (C : in out Canvas; X, Y : Integer; Paint : Color; Cover : Byte);
 
+   type Coverage is array (Natural range <>) of Byte;
+
+   --  Paint over a Width by Rows block at X, Y, each pixel as strongly as
+   --  Ink says (row by row): the same as Blend on each, cut to the clip
+   --  once. Drawing text is this.
+   procedure Blend_Cover (C : in out Canvas; X, Y : Integer; Width, Rows : Natural; Ink : Coverage; Paint : Color)
+   with Pre => Ink'Length >= Width * Rows;
+
    --  A binary PPM file, to look at a picture without a window.
    procedure Save (C : Canvas; Path : String);
 
