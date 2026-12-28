@@ -103,7 +103,7 @@ procedure Test_Tabula is
          return To_String (R);
       end Joined;
    begin
-      F.Load ("Noto Sans", 16);
+      F.Load (Tabula.Fonts.Default_Family, 16);
       Check (F.Ascent in 10 .. 24 and then F.Line_Height in 16 .. 32, "a font of 16 has lines of about that");
       Check (F.Width ("") = 0 and then F.Width ("iii") < F.Width ("WWW"), "widths are the font's own");
       Check (F.Width ("ab") = F.Width ("a") + F.Width ("b"), "widths add up");

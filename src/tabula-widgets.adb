@@ -18,7 +18,7 @@ package body Tabula.Widgets is
      (if R.Width < 2 * By_X or else R.Height < 2 * By_Y then (R.X, R.Y, 0, 0)
       else (R.X + By_X, R.Y + By_Y, R.Width - 2 * By_X, R.Height - 2 * By_Y));
 
-   procedure Prepare (S : in out Style; Pixels : Positive; Family : String := "Noto Sans") is
+   procedure Prepare (S : in out Style; Pixels : Positive; Family : String := Tabula.Fonts.Default_Family) is
    begin
       S.Regular.Load (Family, Pixels);
       S.Bold.Load (Family & ":bold", Pixels);

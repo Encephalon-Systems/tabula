@@ -16,7 +16,7 @@ capitals for labels, and colour only where it means something.
 |---|---|
 | `Tabula` | colours, the `Institutional` theme, WCAG contrast |
 | `Tabula.Canvases` | the pixels: fill, frame, blend, a clip, saving a PPM |
-| `Tabula.Fonts` | text by FreeType; fonts found by name through fontconfig |
+| `Tabula.Fonts` | text by FreeType; fonts found by name through fontconfig, Tabula's own first |
 | `Tabula.Texts` | wrapping and shortening by measured width |
 | `Tabula.Widgets` | `Bar`, `Panel`, `Paragraph`, `Field`, `Button`, `Meter`, `Scrollbar`, `List`, `Transcript` |
 | `Tabula.Windows` | an SDL3 window: showing a canvas, keys, text, pointer, clipboard |
@@ -44,6 +44,16 @@ gprbuild -P tabula.gpr
 - Nothing is told to screen readers.
 - A `Transcript` wraps all its text at every draw.
 
+## Fonts
+
+Tabula ships its typefaces in `fonts/`, so a program looks the same on
+every machine: **Public Sans**, the U.S. Web Design System's typeface, for
+everything (`Tabula.Fonts.Default_Family`), and **Roboto Mono**, the code
+face USWDS pairs with it (`Code_Family`). Both are under the SIL Open Font
+License 1.1; see [fonts/README.md](fonts/README.md) for where they came
+from and how a program finds them.
+
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The fonts in `fonts/` are under the SIL Open
+Font License 1.1, each with its `OFL.txt`.

@@ -13,8 +13,14 @@ package Tabula.Fonts is
 
    type Font is tagged limited private;
 
-   --  The font file fontconfig finds for a name such as "Noto Sans:bold".
-   --  It always finds something, the nearest there is.
+   --  The typefaces Tabula ships (fonts/README.md): every font is one of
+   --  these unless a program asks for another.
+   Default_Family : constant String := "Public Sans";
+   Code_Family    : constant String := "Roboto Mono";
+
+   --  The font file fontconfig finds for a name such as "Public Sans:bold",
+   --  the fonts Tabula ships first. It always finds something, the nearest
+   --  there is.
    function File_Of (Name : String) return String;
 
    --  Load the font of that name at a size in pixels; loading again

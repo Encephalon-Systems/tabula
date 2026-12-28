@@ -19,7 +19,7 @@ package Tabula.Widgets is
    end record;
 
    --  Load the fonts for text of Pixels, and the lines to go with it.
-   procedure Prepare (S : in out Style; Pixels : Positive; Family : String := "Noto Sans");
+   procedure Prepare (S : in out Style; Pixels : Positive; Family : String := Tabula.Fonts.Default_Family);
 
    function Gap (S : Style) return Positive;          --  the space around things
    function Bar_Height (S : Style) return Positive;   --  a title or status bar

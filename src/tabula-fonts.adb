@@ -1,4 +1,8 @@
+with Ada.Command_Line;
+with Ada.Directories;
+with Ada.Environment_Variables;
 with Ada.Unchecked_Deallocation;
+with GNAT.OS_Lib;
 with Fenestra.UTF8;
 with Interfaces.C;            use Interfaces.C;
 with Interfaces.C.Strings;    use Interfaces.C.Strings;
@@ -78,13 +82,91 @@ package body Tabula.Fonts is
    with Import, Convention => C, External_Name => "FcPatternGetString";
    procedure FcPatternDestroy (Pattern : System.Address)
    with Import, Convention => C, External_Name => "FcPatternDestroy";
+   function FcConfigAppFontAddDir (Config : System.Address; Dir : char_array) return int
+   with Import, Convention => C, External_Name => "FcConfigAppFontAddDir";
+
+   --  The fonts Tabula ships (fonts/README.md): its folder, found once and
+   --  added to fontconfig's, so their names find them first.
+   Bundled_Looked_For : Boolean := False;
+
+   procedure Add_Bundled is
+      use Ada.Directories;
+
+      function Is_Fonts (Dir : String) return Boolean is
+        (Dir /= "" and then Exists (Dir) and then Kind (Dir) = Directory
+         and then Exists (Compose (Dir, "public-sans")));
+
+      function Program_Dir return String is
+         Name : constant String := Ada.Command_Line.Command_Name;
+      begin
+         for C of Name loop
+            if C = '/' then
+               return Containing_Directory (Full_Name (Name));
+            end if;
+         end loop;
+         declare
+            Found : GNAT.OS_Lib.String_Access := GNAT.OS_Lib.Locate_Exec_On_Path (Name);
+         begin
+            if GNAT.OS_Lib."=" (Found, null) then
+               return "";
+            end if;
+            return Dir : constant String := Containing_Directory (Found.all) do
+               GNAT.OS_Lib.Free (Found);
+            end return;
+         end;
+      exception
+         when others => return "";
+      end Program_Dir;
+
+      --  Not added (FcFalse): installed fonts are used, as before.
+      procedure Add (Dir : String) is
+         Added : constant int := FcConfigAppFontAddDir (System.Null_Address, To_C (Full_Name (Dir)));
+         pragma Unreferenced (Added);
+      begin
+         null;
+      end Add;
+   begin
+      if Bundled_Looked_For then
+         return;
+      end if;
+      Bundled_Looked_For := True;
+      if Ada.Environment_Variables.Exists ("TABULA_FONTS")
+        and then Is_Fonts (Ada.Environment_Variables.Value ("TABULA_FONTS"))
+      then
+         Add (Ada.Environment_Variables.Value ("TABULA_FONTS"));
+         return;
+      end if;
+      declare
+         Here : constant String := Program_Dir;
+      begin
+         if Here = "" then
+            return;
+         end if;
+         for Tail in 1 .. 4 loop
+            declare
+               Dir : constant String :=
+                 Here & (case Tail is when 1 => "/fonts", when 2 => "/../fonts", when 3 => "/../../tabula/fonts",
+                                      when others => "/../../../tabula/fonts");
+            begin
+               if Is_Fonts (Dir) then
+                  Add (Dir);
+                  return;
+               end if;
+            end;
+         end loop;
+      end;
+   exception
+      when others => null;   --  installed fonts are used
+   end Add_Bundled;
 
    function File_Of (Name : String) return String is
-      Asked : constant System.Address := FcNameParse (To_C (Name));
+      Asked : System.Address;
       Found : System.Address;
       Result : int;   --  says no more than Found does
       Path  : chars_ptr;
    begin
+      Add_Bundled;
+      Asked := FcNameParse (To_C (Name));
       if Asked = System.Null_Address then
          raise Font_Error with "not a font name: " & Name;
       end if;
