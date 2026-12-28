@@ -36,6 +36,10 @@ package body Tabula.Windows is
    function SDL_SetClipboardText (S : char_array) return C_bool
    with Import, Convention => C, External_Name => "SDL_SetClipboardText";
    procedure SDL_free (P : chars_ptr) with Import, Convention => C, External_Name => "SDL_free";
+   function SDL_CreateSystemCursor (Id : int) return System.Address
+   with Import, Convention => C, External_Name => "SDL_CreateSystemCursor";
+   function SDL_SetCursor (Cursor : System.Address) return C_bool
+   with Import, Convention => C, External_Name => "SDL_SetCursor";
 
    XRGB8888 : constant Unsigned_32 := 16#1616_1804#;
 
@@ -188,6 +192,26 @@ package body Tabula.Windows is
       end case;
       return (Kind => Nothing);
    end Next;
+
+   --  SDL_SystemCursor: DEFAULT is 0, TEXT 1, POINTER 11. Each is made
+   --  once, when first wanted, and kept for the program's life.
+   System_Cursor : constant array (Pointer_Shape) of int := [Arrow => 0, Text_Beam => 1, Hand => 11];
+   Cursors       : array (Pointer_Shape) of System.Address := [others => System.Null_Address];
+   Shown         : Pointer_Shape := Arrow;
+
+   procedure Set_Pointer (W : Window; Shape : Pointer_Shape) is
+   begin
+      if Shape = Shown or else W.Handle = System.Null_Address then
+         return;
+      end if;
+      if Cursors (Shape) = System.Null_Address then
+         Cursors (Shape) := SDL_CreateSystemCursor (System_Cursor (Shape));
+      end if;
+      --  A desktop without the shape keeps the one it shows: not an error.
+      if Cursors (Shape) /= System.Null_Address and then Boolean (SDL_SetCursor (Cursors (Shape))) then
+         Shown := Shape;
+      end if;
+   end Set_Pointer;
 
    function Clipboard return String is
       P : constant chars_ptr := SDL_GetClipboardText;

@@ -57,6 +57,11 @@ package Tabula.Windows is
    --  The next event, waiting up to Within for one.
    function Next (W : Window; Within : Duration) return Event;
 
+   --  The pointer's look while it is over the window: the arrow, the
+   --  text beam (over text one can click into) or the hand (over a link).
+   type Pointer_Shape is (Arrow, Text_Beam, Hand);
+   procedure Set_Pointer (W : Window; Shape : Pointer_Shape);
+
    function Clipboard return String;
    procedure Set_Clipboard (S : String);
 
