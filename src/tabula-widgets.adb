@@ -85,7 +85,8 @@ package body Tabula.Widgets is
    end Paragraph;
 
    procedure Field (S : in out Style; C : in out Canvas; Area : Rect;
-                    Input : Fenestra.Widgets.Text_Input; Focused : Boolean; Hint : String := "")
+                    Input : Fenestra.Widgets.Text_Input; Focused : Boolean; Hint : String := "";
+                    Caret_Shown : Boolean := True)
    is
       Text  : constant String := To_String (Input.Value);
       Room  : constant Rect := Shrunk (Area, Gap (S), S.Unit);
@@ -122,7 +123,7 @@ package body Tabula.Widgets is
          else
             S.Regular.Draw (C, Room.X - Back, Y, Text, S.Look.Ink);
          end if;
-         if Focused then
+         if Focused and then Caret_Shown then
             C.Fill ((Room.X + At_X - Back, Integer'Max (0, Y), Caret, S.Regular.Line_Height), S.Look.Accent);
          end if;
       end Write;

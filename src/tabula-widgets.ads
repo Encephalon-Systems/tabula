@@ -42,9 +42,12 @@ package Tabula.Widgets is
    with Pre => Valid (Area);
 
    --  A line to type in, scrolled so that the caret shows. Hint is shown
-   --  while nothing is typed.
+   --  while nothing is typed. The caret is drawn when Focused and
+   --  Caret_Shown: a program that blinks it passes False every other half
+   --  second.
    procedure Field (S : in out Style; C : in out Canvas; Area : Rect;
-                    Input : Fenestra.Widgets.Text_Input; Focused : Boolean; Hint : String := "")
+                    Input : Fenestra.Widgets.Text_Input; Focused : Boolean; Hint : String := "";
+                    Caret_Shown : Boolean := True)
    with Pre => Valid (Area);
 
    type Button_State is (Idle, Hovered, Pressed, Disabled);
