@@ -272,8 +272,33 @@ procedure Test_Tabula is
          end;
       end loop;
    end Screen_Tests;
+   --  A picture of pixels: opaque, half and clear, cut to the clip.
+   procedure Pixel_Tests is
+      C : Canvas;
+      --  Two by two: red opaque, green half, blue clear, white opaque.
+      Picture : constant Coverage :=
+        [200, 0, 0, 255,   0, 200, 0, 128,
+         0, 0, 200, 0,     255, 255, 255, 255];
+   begin
+      C.Resize (6, 4);
+      C.Clear (Black);
+      C.Blend_Pixels (1, 1, 2, 2, Picture);
+      Check (C.Pixel (1, 1) = Red, "an opaque pixel is its own colour");
+      Check (C.Pixel (2, 1) = (0, 100, 0), "a half-clear pixel is mixed with what is under it");
+      Check (C.Pixel (1, 2) = Black, "a clear pixel leaves what is under it");
+      Check (C.Pixel (2, 2) = White and then Marked (C, C.Bounds, Black) = 3, "the picture covers its place, no more");
+      C.Clear (Black);
+      C.Set_Clip ((2, 0, 4, 4));
+      C.Blend_Pixels (1, 1, 2, 2, Picture);
+      Check (C.Pixel (1, 1) = Black and then C.Pixel (2, 2) = White, "a picture is cut to the clip");
+      C.Set_Clip (C.Bounds);
+      C.Clear (Black);
+      C.Blend_Pixels (-1, -1, 2, 2, Picture);
+      Check (C.Pixel (0, 0) = White and then Marked (C, C.Bounds, Black) = 1, "a picture is cut to the canvas");
+   end Pixel_Tests;
 begin
    Canvas_Tests;
+   Pixel_Tests;
    Theme_Tests;
    Text_Tests;
    Widget_Tests;

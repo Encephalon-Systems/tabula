@@ -37,6 +37,12 @@ package Tabula.Canvases is
    procedure Blend_Cover (C : in out Canvas; X, Y : Integer; Width, Rows : Natural; Ink : Coverage; Paint : Color)
    with Pre => Ink'Length >= Width * Rows;
 
+   --  A picture of Width by Rows pixels at X, Y: four bytes a pixel (red,
+   --  green, blue, alpha), row by row, each laid over what is there as
+   --  strongly as its alpha says, cut to the clip.
+   procedure Blend_Pixels (C : in out Canvas; X, Y : Integer; Width, Rows : Natural; RGBA : Coverage)
+   with Pre => RGBA'Length / 4 >= Width * Rows;
+
    --  A binary PPM file, to look at a picture without a window.
    procedure Save (C : Canvas; Path : String);
 
